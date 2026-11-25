@@ -83,13 +83,13 @@ D.drawRows=(items,title,cols,redraw,two,extra)=>{
 
 /* ---------- Reto de cables ---------- */
 const elOf=(side,k)=>[...$(side).querySelectorAll('button')].find(b=>b.dataset.k===k);
-let cLefts=[],cMulti=false,cThree=false;
+let cLefts=[],cMulti=false,cThree=false,cHint=null,pendingHint=null;
 // Uno a uno: pairs [{key,left(html),right(html)}]
-D.cables=(pairs,tall,redraw)=>cableBuild(pairs.map(p=>({id:p.key,html:p.left,target:p.key})),shuffle(pairs).map(p=>({id:p.key,html:p.right})),tall,redraw,false);
+D.cables=(pairs,tall,redraw,hint)=>{pendingHint=hint||null;return cableBuild(pairs.map(p=>({id:p.key,html:p.left,target:p.key})),shuffle(pairs).map(p=>({id:p.key,html:p.right})),tall,redraw,false);};
 // Varios a uno (una derecha puede recibir varias cuerdas): lefts [{id,html,target}], rights [{id,html}]
 D.cablesMulti=(lefts,rights,redraw)=>cableBuild(shuffle(lefts),shuffle(rights),false,redraw,true);
 function cableBuild(lefts,rights,tall,redraw,multi){
- matched=[];selected=null;dragging=null;locked=false;cLefts=lefts;cMulti=multi;cThree=false;
+ matched=[];selected=null;dragging=null;locked=false;cLefts=lefts;cMulti=multi;cThree=false;cHint=pendingHint;pendingHint=null;
  const cls=tall?' tall':'',rcls=multi?' big':'';
  $('exercise').innerHTML=`<div class="exercise-title">🔌 ¡Conecta con cables!</div><p class="instruction">Toca un elemento de la izquierda y luego su pareja, o arrástralo hasta ella.</p><div class="cable-wrap" id="cableWrap"><svg id="cables"></svg><div class="cable-col" id="left">${lefts.map(p=>`<button class="cable-item left${cls}" data-k="${p.id}">${p.html}</button>`).join('')}</div><div class="cable-col" id="right"${multi?' style="justify-content:space-around"':''}>${rights.map(p=>`<button class="cable-item right${cls}${rcls}" data-k="${p.id}">${p.html}</button>`).join('')}</div></div><p class="muted center" id="mc">0 de ${lefts.length} parejas unidas</p>`;
  const clearSel=()=>$('left').querySelectorAll('.selected').forEach(x=>x.classList.remove('selected'));
@@ -114,8 +114,9 @@ function checkMatch(rk,redraw){
  const cur=selected;dragging=null;
  const L=cLefts.find(x=>x.id===cur);
  if(!L||rk!==L.target){
-  selected=null;locked=true;D.msg('¡No pasa nada, Dylan! 💪 Vamos a mezclar los cables y empezamos otra vez.');
-  later(redraw,1250);return;
+  const extra=cHint?cHint(cur,rk):'';   // explicación opcional del fallo (la usa Matemáticas)
+  selected=null;locked=true;D.msg('¡No pasa nada, Dylan! 💪 '+(extra?extra+' ':'')+'Vamos a mezclar los cables y empezamos otra vez.');
+  later(redraw,extra?3800:1250);return;
  }
  const l=elOf('left',cur),r=elOf('right',rk);
  l.classList.remove('selected');l.classList.add('matched');l.disabled=true;r.classList.add('matched');
