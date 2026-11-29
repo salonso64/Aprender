@@ -36,6 +36,7 @@
   <button class="btn secondary" id="backToHomeEs">← Menú Principal</button>
   <h2 style="margin-top:14px">🇪🇸 Castellano - Elige un tema</h2><p class="muted">Selecciona qué aventura de palabras quieres jugar hoy.</p>
   <div style="display:flex;flex-direction:column;gap:10px;margin-top:12px">
+   <button class="subject" data-game="futbol"><span class="emoji">⚽</span><span><b>La Z y la C (con Leo)</b><span class="muted">¡Entrena con Leo y marca un gol con las palabras del fútbol! 🥅</span></span><span style="margin-left:auto;font-size:24px">➜</span></button>
    <button class="subject" data-game="frases"><span class="emoji">📝</span><span><b>Frases y palabras</b><span class="muted">La letra R, ordenar frases, conectores y el Memory 🃏</span></span><span style="margin-left:auto;font-size:24px">➜</span></button>
    <button class="subject" data-game="ortografia"><span class="emoji">✏️</span><span><b>Ortografía y acentuación</b><span class="muted">¡Pasa los retos del circuito y llega a la gran ADIVINANZA final! 🕵️</span></span><span style="margin-left:auto;font-size:24px">➜</span></button>
   </div>
@@ -65,7 +66,7 @@
 
  <!-- PANTALLA FINAL -->
  <section id="finish" class="screen panel center hidden">
-  <div class="trophy">🏆</div><h2>¡LO HAS CONSEGUIDO, DYLAN!</h2><h3>¡Eres un campeón absoluto!</h3><div style="font-size:42px;margin:15px">🏍️ ⭐ 🏁</div><p>Has superado todos los retos con éxito. ¡Estamos muy orgullosos de ti!</p>
+  <div class="trophy">🏆</div><h2 id="finishTitle">¡LO HAS CONSEGUIDO, DYLAN!</h2><h3>¡Eres un campeón absoluto!</h3><div style="font-size:42px;margin:15px">🏍️ ⭐ 🏁</div><p>Has superado todos los retos con éxito. ¡Estamos muy orgullosos de ti!</p>
   <div style="display:flex;gap:10px;justify-content:center;margin-top:15px">
    <button class="btn" id="again">🔄 Volver a jugar</button>
    <button class="btn secondary" id="toMenuFinish">🏠 Menú Principal</button>
@@ -81,6 +82,7 @@
 <script src="js/tobe.js"></script>
 <script src="js/castellano.js"></script>
 <script src="js/frases.js"></script>
+<script src="js/futbol.js"></script>
 <script src="js/matematicas.js"></script>
 <script src="js/menu.js"></script>
 </body>

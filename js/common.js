@@ -14,7 +14,9 @@ D.show=id=>{
  $('hero').classList.toggle('hidden',id==='play');
  window.scrollTo(0,0);
 };
-D.msg=(t,type='try')=>{$('feedback').innerHTML=`<div class="feedback ${type}">${t}</div>`};
+// Nombre del protagonista: cada juego puede indicar el suyo (hero:'Leo'); si no, es Dylan
+D.hero=()=>{const g=D.games[S.mode];return (g&&g.hero)||'Dylan';};
+D.msg=(t,type='try')=>{$('feedback').innerHTML=`<div class="feedback ${type}">${String(t).replace(/Dylan/g,D.hero())}</div>`};
 D.addScreen=(id,html,back='english-topics')=>{
  const sec=document.createElement('section');
  sec.id=id;sec.className='screen hidden';sec.innerHTML=html;
@@ -52,7 +54,8 @@ D.completeStage=()=>{
  D.msg(last?'🌟 ¡Fantástico, Dylan! ¡Has completado todos los retos!':'🎉 ¡Muy bien, Dylan! ¡Reto superado!','good');
  $('next').onclick=()=>{
   S.completed[S.mode]=Math.max(S.completed[S.mode],S.stage+1);
-  last?D.show('finish'):D.setupStage(S.stage+1);
+  if(last){const f=$('finishTitle');if(f)f.textContent='¡LO HAS CONSEGUIDO, '+D.hero().toUpperCase()+'!';D.show('finish');}
+  else D.setupStage(S.stage+1);
  };
 };
 // Vuelve a dibujar un reto tras una pausa, solo si seguimos en el mismo reto

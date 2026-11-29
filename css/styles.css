@@ -232,3 +232,38 @@ h2{font-size:23px;margin:0 0 8px}h3{margin:0 0 7px}.muted{color:#667970;font-siz
 .bl-intro h3{font-size:24px;margin:10px 0 6px}.bl-intro p{font-size:18px;margin:0 0 10px}
 .bl-intro ul{list-style:none;padding:0;margin:0 0 14px;text-align:left;display:flex;flex-direction:column;gap:8px}
 .bl-intro li{background:#f7f9f5;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:16px;line-height:1.4}
+
+/* ---- Castellano: La Z y la C, con Leo (fútbol) ---- */
+.hl{display:inline-block;padding:0 5px;border-radius:7px;color:#fff}.hl-c{background:#e5484d}.hl-z{background:#2f7de1}
+.fb-pic{font-size:44px;line-height:1}
+.wordrows.fb .wordnum{justify-content:flex-start;gap:14px}
+@media(min-width:601px){.wordrows.fb .wordrow{grid-template-columns:minmax(250px,1.2fr) 1fr}}
+.wr-list{display:flex;flex-direction:column;gap:10px;margin-top:10px}
+.wr-row{display:flex;align-items:center;gap:12px;padding:8px 12px;border:1px solid var(--line);border-radius:14px;background:#fbfdf9}
+.wr-pic{font-size:54px;line-height:1;min-width:64px;text-align:center}
+.wr-boxes{display:flex;flex-wrap:wrap;gap:5px}
+.wr-box{width:36px;height:48px;font-size:24px}
+@media(max-width:440px){.wr-box{width:27px;height:42px;font-size:20px}.wr-pic{font-size:44px;min-width:50px}}
+.mem-grid.mem5{grid-template-columns:repeat(5,minmax(0,1fr));max-width:620px}
+.mem5 .mcard .front .wd{font-size:clamp(11px,2.7vw,16px)}.mem5 .mcard .front .em{font-size:clamp(28px,7vw,44px)}
+.mem5 .mcard .back{font-size:30px}
+@media(max-width:440px){.mem-grid.mem5{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.gl-field{position:relative;height:160px;border-radius:16px;overflow:hidden;background:repeating-linear-gradient(90deg,#6cc36a 0 12.5%,#5fb35a 12.5% 25%);border:3px solid #4a9a48;margin:10px 0 6px}
+.gl-goal{position:absolute;right:2%;bottom:6px;font-size:92px;line-height:1}
+.gl-leo{position:absolute;bottom:14px;left:4%;transition:left .55s ease-out}
+.gl-body{display:inline-block;font-size:60px;line-height:1;animation:glRun .3s infinite alternate}
+@keyframes glRun{to{transform:translateY(-6px)}}
+.gl-name{position:absolute;top:-16px;left:50%;transform:translateX(-50%);background:#fff;border-radius:8px;padding:0 8px;font-size:13px;font-weight:950;color:#8d5a00;box-shadow:0 2px 4px #0003}
+.gl-ball{position:absolute;bottom:14px;left:15%;font-size:30px;line-height:1;transition:left .55s ease-out}
+.gl-ball.shoot{left:82%;bottom:58px;transition:left .8s cubic-bezier(.2,.8,.3,1),bottom .8s}
+.gl-gol{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(36px,10vw,60px);font-weight:950;color:#fff;text-shadow:0 3px 0 #1d6b2f,0 0 22px #fff;animation:glPop .6s ease-out}
+@keyframes glPop{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
+.gl-count{text-align:center;font-weight:900;color:#667970;margin:4px 0}
+.gl-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px;text-align:center;max-width:520px;margin:6px auto}
+.gl-pic{font-size:clamp(64px,18vw,96px);line-height:1.1}
+.gl-word{font-size:clamp(38px,11vw,62px);font-weight:950;letter-spacing:.04em;margin:2px 0 8px}
+.gl-word .gap{border-bottom-width:6px}
+.gl-ok{color:#1d8a46}.gl-bad{color:#c84d4d}
+.gl-btns{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+.gl-btn{height:84px;border:0;border-radius:18px;font-size:46px;font-weight:950;color:#fff;box-shadow:0 5px 0 #0003;touch-action:manipulation}
+.gl-btn.gc{background:#e5484d}.gl-btn.gz{background:#2f7de1}.gl-btn:active{transform:translateY(3px);box-shadow:0 2px 0 #0003}
