@@ -306,7 +306,7 @@ function reto4(){
    ============================================================ */
 D.registerGame({
  id:'futbol',name:'La Z y la C',hero:'Leo',
- labels:['¿C o Z? Completa la palabra','Une con cables','Memorama del fútbol','¡Gol de Leo!'],
+ labels:['¿C o Z? Elige la letra','Une con cables','Memorama del fútbol','¡Gol de Leo!'],
  stages:[
   {title:'¡Calentamos! ¿C o Z?',desc:'Mira el dibujo y elige la letra que falta: C o Z. Si fallas, empiezas de nuevo con palabras nuevas.',run:reto1},
   {title:'¡Une con cables!',desc:'Une cada dibujo con su palabra y cada palabra con su letra (C o Z). Si te equivocas, empiezas de nuevo.',run:reto2},
