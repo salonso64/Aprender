@@ -1,6 +1,6 @@
 /* JUEGO: LA Z Y LA C, CON LEO (Castellano · tema de fútbol)
    Reto 1: elige C o Z para completar la palabra (con dibujo)
-   Reto 2: escribe la palabra completa viendo el dibujo y las casillas
+   Reto 2: cables en tres columnas (dibujo → palabra → letra C o Z)
    Reto 3: memorama (10 dibujos + 10 palabras con la letra C/Z resaltada)
    Reto 4: ¡GOL! Leo avanza con el balón acertando 10 palabras (5 segundos cada una)
    Misma filosofía de siempre: si fallas, se reinicia (menos el memorama). */
@@ -9,8 +9,6 @@ const D=Dylan,{shuffle}=D;
 const pick=(arr,n)=>shuffle(arr).slice(0,n);
 const rnd=n=>Math.floor(Math.random()*n);
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
-// sin tildes (y la ñ sigue siendo ñ): en la palabra escrita no se exige la tilde, lo que se practica es la C y la Z
-const plain=s=>s.toLowerCase().replace(/ñ/g,'\u0001').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\u0001/g,'ñ');
 
 /* ============================================================
    BANCO DE 50 PALABRAS DEL MUNDO DEL FÚTBOL
@@ -67,7 +65,7 @@ D.addScreen('learn-futbol',`
     Acabados en <b>-ez</b>: <span class="ex">rapidez</span>
     Acabados en <b>-anza</b> y <b>-azo</b>: <span class="ex">esperanza, pelotazo</span></div>
    <div class="es-tip"><b>¿Qué te espera?</b><br>
-    Primero completarás palabras, luego las escribirás enteras, jugarás un memorama y, al final, ¡Leo tendrá que marcar un <b>gol</b>! ⚽🥅</div>
+    Primero completarás palabras, luego unirás con cables dibujos, palabras y letras, jugarás un memorama y, al final, ¡Leo tendrá que marcar un <b>gol</b>! ⚽🥅</div>
   </div>
  </div>
  ${D.routePanel('¡Entrena con Leo! Supera los 4 retos del partido y, al final, ¡Leo marcará un golazo! ⚽🥅 ¿Preparado, crack?','⚽ ¡EMPEZAR EL ENTRENAMIENTO!')}`,'spanish-topics');
@@ -91,51 +89,104 @@ function reto1(){
 }
 
 /* ============================================================
-   RETO 2: ESCRIBE LA PALABRA COMPLETA (dibujo + una casilla por letra)
+   RETO 2: CABLES EN TRES COLUMNAS  (dibujo → palabra → letra C o Z)
+   Cada dibujo se une con su palabra (1 a 1) y cada palabra con la letra que lleva (varias a la misma letra).
+   Se puede tocar un elemento y luego su pareja, o arrastrar el cable. Si se une mal algo, se vuelve a empezar.
    ============================================================ */
+const CABLE_COLORS=['#e5484d','#2f7de1','#e0a100','#2fb26b','#8e44ad'];
 function reto2(){
- const items=pick(WORDS,5),ex=D.$('exercise');
- ex.innerHTML=`<div class="exercise-title">✏️ Escribe la palabra</div>
-  <p class="instruction">Mira el dibujo y escribe la palabra completa en las casillas, una letra en cada una. Fíjate bien en la C y la Z. Cuando termines las cinco, pulsa Validar.</p>
-  <div class="wr-list">${items.map((w,k)=>`<div class="wr-row"><div class="wr-pic">${w.e}</div>
-   <div class="wr-boxes">${[...w.w].map(()=>'<input class="rd-box wr-box" maxlength="1" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" aria-label="Letra">').join('')}</div></div>`).join('')}</div>
-  <button class="btn" id="wrOk" style="width:100%;margin-top:12px">✅ Validar</button>`;
- const rows=[...ex.querySelectorAll('.wr-boxes')].map(r=>[...r.querySelectorAll('.wr-box')]);
- const all=rows.flat();
- all.forEach((b,n)=>{
-  b.addEventListener('focus',()=>b.select());
-  b.addEventListener('input',()=>{
-   b.classList.remove('bad','ok');
-   const v=[...b.value.replace(/[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ]/g,'')];
-   if(!v.length){b.value='';return;}
-   b.value=v[0];
-   v.slice(1).forEach((ch,j)=>{if(all[n+1+j]){all[n+1+j].value=ch;all[n+1+j].classList.remove('bad','ok');}});
-   const nx=all[Math.min(n+v.length,all.length-1)];if(nx)nx.focus();
-  });
-  b.addEventListener('keydown',e=>{
-   if(e.key==='Backspace'&&!b.value&&n>0){e.preventDefault();all[n-1].value='';all[n-1].classList.remove('bad','ok');all[n-1].focus();}
-   else if(e.key==='ArrowLeft'&&n>0){e.preventDefault();all[n-1].focus();}
-   else if(e.key==='ArrowRight'&&n<all.length-1){e.preventDefault();all[n+1].focus();}
-   else if(e.key==='Enter'){e.preventDefault();if(n===all.length-1)validar();else{const r=rows.findIndex(x=>x.includes(b));if(rows[r+1])rows[r+1][0].focus();else validar();}}
-  });
- });
- all[0].focus();
- let done=false;
- function validar(){
-  if(done)return;
-  if(all.some(b=>!b.value)){D.msg('Faltan letras: rellena todas las casillas de las cinco palabras. ✏️','try');return;}
-  const wrong=[];
-  rows.forEach((boxes,k)=>{
-   const exp=[...plain(items[k].w)];let okRow=true;
-   boxes.forEach((b,i)=>{if(plain(b.value)===exp[i])b.classList.add('ok');else{b.classList.add('bad');okRow=false;}});
-   if(!okRow)wrong.push(`${items[k].e} <b>${esc(items[k].w)}</b>`);
-  });
-  done=true;all.forEach(b=>b.disabled=true);D.$('wrOk').disabled=true;
-  if(!wrong.length){D.completeStage();return;}
-  D.msg(`¡Casi, Dylan! 🤔 Se escribe: ${wrong.join(' · ')}.<br>Empezamos de nuevo con palabras nuevas.<br><button class="btn" id="wrAgain" style="margin-top:10px">🔄 Entendido, ¡otra vez!</button>`,'try');
-  D.$('wrAgain').onclick=reto2;
+ const items=pick(WORDS,5).map((w,k)=>({...w,k,color:CABLE_COLORS[k]}));
+ const mids=shuffle(items),ex=D.$('exercise');
+ ex.innerHTML=`<div class="exercise-title">🔌 ¡Une con cables!</div>
+  <p class="instruction">Une cada <b>dibujo</b> con su <b>palabra</b>, y cada <b>palabra</b> con la <b>letra</b> (C o Z) que lleva. Toca un elemento y luego su pareja, o arrastra el cable. Si te equivocas, empiezas de nuevo.</p>
+  <div class="fc-wrap" id="fcWrap"><svg class="fc-lines" id="fcLines"></svg>
+   <div class="fc-col" id="fcL">${items.map(it=>`<button class="fc-item fc-pic" data-k="${it.k}" aria-label="Dibujo ${it.k+1}">${it.e}</button>`).join('')}</div>
+   <div class="fc-col" id="fcM">${mids.map(it=>`<button class="fc-item fc-word" data-k="${it.k}">${esc(it.w)}</button>`).join('')}</div>
+   <div class="fc-col fc-letters" id="fcR"><button class="fc-item fc-letter c" data-l="c">C</button><button class="fc-item fc-letter z" data-l="z">Z</button></div>
+  </div>
+  <div class="muted center" id="fcCount" style="margin-top:6px"></div>`;
+ const wrap=D.$('fcWrap'),svg=D.$('fcLines');
+ const col=el=>el.parentNode.id==='fcL'?0:el.parentNode.id==='fcM'?1:2;
+ const links=[];                  // {a:elemento, b:elemento, color}
+ let sel=null,locked=false,drag=null,temp=null;
+ const total=10;
+
+ const center=(el,side)=>{                // punto de enganche de cada elemento (borde derecho o izquierdo)
+  const r=el.getBoundingClientRect(),w=wrap.getBoundingClientRect();
+  return {x:(side==='r'?r.right:r.left)-w.left,y:r.top+r.height/2-w.top};
+ };
+ const line=(x1,y1,x2,y2,color,dash)=>{
+  const l=document.createElementNS('http://www.w3.org/2000/svg','line');
+  l.setAttribute('x1',x1);l.setAttribute('y1',y1);l.setAttribute('x2',x2);l.setAttribute('y2',y2);
+  l.setAttribute('stroke',color);l.setAttribute('stroke-width',5);l.setAttribute('stroke-linecap','round');
+  if(dash)l.setAttribute('stroke-dasharray','7 7');
+  svg.appendChild(l);
+ };
+ function draw(){
+  svg.innerHTML='';
+  links.forEach(({a,b,color})=>{const [l,r]=col(a)<col(b)?[a,b]:[b,a],p=center(l,'r'),q=center(r,'l');line(p.x,p.y,q.x,q.y,color);});
+  if(temp)line(temp.x1,temp.y1,temp.x2,temp.y2,'#e4a72e',true);
  }
- D.$('wrOk').onclick=validar;
+ const upd=()=>{D.$('fcCount').textContent=`${links.length} de ${total} cables unidos`;};
+ const clearSel=()=>{ex.querySelectorAll('.fc-item.selected').forEach(x=>x.classList.remove('selected'));sel=null;};
+ upd();
+
+ function fallo(texto){
+  locked=true;clearSel();
+  D.msg(`¡Uy, Dylan! 🤔 ${texto}<br>Empezamos de nuevo con dibujos nuevos.<br><button class="btn" id="fcAgain" style="margin-top:10px">🔄 Entendido, ¡otra vez!</button>`,'try');
+  D.$('fcAgain').onclick=reto2;
+ }
+ function unir(x,y){                       // intenta unir dos elementos de columnas vecinas
+  const [a,b]=col(x)<col(y)?[x,y]:[y,x];
+  if(col(b)-col(a)!==1){D.msg('Une primero el dibujo con su palabra, y luego la palabra con su letra. 👆','try');clearSel();return;}
+  if(links.some(l=>l.a===a&&l.b===b)){clearSel();return;}
+  if(col(a)===0){                          // dibujo ↔ palabra
+   if(a.dataset.k!==b.dataset.k){const it=items[+a.dataset.k],otra=items[+b.dataset.k];fallo(`Ese dibujo es ${it.e} <b>${esc(it.w)}</b>, no «${esc(otra.w)}».`);return;}
+   links.push({a,b,color:items[+a.dataset.k].color});
+   a.classList.add('linked');b.classList.add('linked-pic');
+   a.style.setProperty('--lc',items[+a.dataset.k].color);b.style.setProperty('--lc',items[+a.dataset.k].color);
+  }else{                                   // palabra ↔ letra
+   const it=items[+a.dataset.k];
+   if(it.L!==b.dataset.l){fallo(`«<b>${esc(it.w)}</b>» se escribe con <b>${it.L.toUpperCase()}</b>. ${RULES[it.r]}`);return;}
+   links.push({a,b,color:it.color});
+   a.classList.add('linked-letter');
+  }
+  clearSel();upd();draw();
+  if(links.length===total){locked=true;D.completeStage();}
+  else D.msg(['¡Cable conectado!','¡Muy bien!','¡Pareja perfecta!'][rnd(3)],'good');
+ }
+ function tocar(el){                        // toque simple: primero uno y luego su pareja
+  if(!sel){sel=el;el.classList.add('selected');return;}
+  if(sel===el){clearSel();return;}
+  if(col(sel)===col(el)){clearSel();sel=el;el.classList.add('selected');return;}
+  const s=sel;unir(s,el);
+ }
+ wrap.addEventListener('pointerdown',e=>{
+  const el=e.target.closest&&e.target.closest('.fc-item');
+  if(!el||locked)return;
+  drag={el,x:e.clientX,y:e.clientY,moved:false};
+ });
+ wrap.addEventListener('pointermove',e=>{
+  if(!drag||locked)return;
+  if(!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<8)return;
+  drag.moved=true;
+  const w=wrap.getBoundingClientRect(),r=drag.el.getBoundingClientRect(),c=col(drag.el);
+  temp={x1:(c===2?r.left:r.right)-w.left,y1:r.top+r.height/2-w.top,x2:e.clientX-w.left,y2:e.clientY-w.top};
+  draw();
+ });
+ const soltar=e=>{
+  if(!drag)return;
+  const d=drag;drag=null;temp=null;draw();
+  if(locked)return;
+  if(!d.moved){tocar(d.el);return;}
+  const under=(document.elementFromPoint&&document.elementFromPoint(e.clientX,e.clientY))||e.target;
+  const t=under&&under.closest?under.closest('.fc-item'):null;
+  if(t&&t!==d.el){clearSel();unir(d.el,t);}
+ };
+ wrap.addEventListener('pointerup',soltar);
+ wrap.addEventListener('pointercancel',()=>{drag=null;temp=null;draw();});
+ window.addEventListener('resize',draw);
+ requestAnimationFrame(draw);
 }
 
 /* ============================================================
@@ -255,10 +306,10 @@ function reto4(){
    ============================================================ */
 D.registerGame({
  id:'futbol',name:'La Z y la C',hero:'Leo',
- labels:['¿C o Z? Completa la palabra','Escribe la palabra','Memorama del fútbol','¡Gol de Leo!'],
+ labels:['¿C o Z? Completa la palabra','Une con cables','Memorama del fútbol','¡Gol de Leo!'],
  stages:[
   {title:'¡Calentamos! ¿C o Z?',desc:'Mira el dibujo y elige la letra que falta: C o Z. Si fallas, empiezas de nuevo con palabras nuevas.',run:reto1},
-  {title:'¡Escribe la palabra completa!',desc:'Mira el dibujo y escribe la palabra en las casillas. Si fallas alguna, empiezas de nuevo.',run:reto2},
+  {title:'¡Une con cables!',desc:'Une cada dibujo con su palabra y cada palabra con su letra (C o Z). Si te equivocas, empiezas de nuevo.',run:reto2},
   {title:'¡Memorama del fútbol!',desc:'Une cada dibujo con su palabra. ¡Fíjate en la letra C o Z que está resaltada!',run:reto3},
   {title:'¡A marcar un gol!',desc:'Acierta 10 palabras seguidas, con 5 segundos para cada una, y Leo marcará gol. Si fallas, empiezas de nuevo.',run:()=>reto4()}
  ]

@@ -238,12 +238,6 @@ h2{font-size:23px;margin:0 0 8px}h3{margin:0 0 7px}.muted{color:#667970;font-siz
 .fb-pic{font-size:44px;line-height:1}
 .wordrows.fb .wordnum{justify-content:flex-start;gap:14px}
 @media(min-width:601px){.wordrows.fb .wordrow{grid-template-columns:minmax(250px,1.2fr) 1fr}}
-.wr-list{display:flex;flex-direction:column;gap:10px;margin-top:10px}
-.wr-row{display:flex;align-items:center;gap:12px;padding:8px 12px;border:1px solid var(--line);border-radius:14px;background:#fbfdf9}
-.wr-pic{font-size:54px;line-height:1;min-width:64px;text-align:center}
-.wr-boxes{display:flex;flex-wrap:wrap;gap:5px}
-.wr-box{width:36px;height:48px;font-size:24px}
-@media(max-width:440px){.wr-box{width:27px;height:42px;font-size:20px}.wr-pic{font-size:44px;min-width:50px}}
 .mem-grid.mem5{grid-template-columns:repeat(5,minmax(0,1fr));max-width:620px}
 .mem5 .mcard .front .wd{font-size:clamp(11px,2.7vw,16px)}.mem5 .mcard .front .em{font-size:clamp(28px,7vw,44px)}
 .mem5 .mcard .back{font-size:30px}
@@ -267,3 +261,17 @@ h2{font-size:23px;margin:0 0 8px}h3{margin:0 0 7px}.muted{color:#667970;font-siz
 .gl-btns{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
 .gl-btn{height:84px;border:0;border-radius:18px;font-size:46px;font-weight:950;color:#fff;box-shadow:0 5px 0 #0003;touch-action:manipulation}
 .gl-btn.gc{background:#e5484d}.gl-btn.gz{background:#2f7de1}.gl-btn:active{transform:translateY(3px);box-shadow:0 2px 0 #0003}
+
+/* reto 2 de Leo: cables en tres columnas */
+.fc-wrap{position:relative;display:grid;grid-template-columns:minmax(64px,.8fr) minmax(130px,1.6fr) minmax(64px,.8fr);gap:clamp(22px,7vw,64px);max-width:640px;margin:14px auto 4px;touch-action:none;user-select:none;-webkit-user-select:none}
+.fc-lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:0}
+.fc-col{display:flex;flex-direction:column;gap:10px;z-index:1}
+.fc-letters{justify-content:space-around;gap:18px}
+.fc-item{border:2px solid #dce5dc;background:#fbfdf9;border-radius:12px;color:var(--ink);font-weight:900;display:flex;align-items:center;justify-content:center;padding:6px;transition:background .15s,border-color .15s}
+.fc-pic{font-size:clamp(34px,9vw,46px);min-height:62px}
+.fc-word{font-size:clamp(15px,4.2vw,21px);min-height:62px;text-align:center;overflow-wrap:anywhere}
+.fc-letter{font-size:clamp(34px,10vw,52px);min-height:96px;color:#fff;border:0;box-shadow:0 4px 0 #0003}
+.fc-letter.c{background:#e5484d}.fc-letter.z{background:#2f7de1}
+.fc-item.selected{border-color:#e4a72e;background:#fff1ce}
+.fc-pic.linked,.fc-word.linked-pic{border-color:var(--lc);background:#fff}
+.fc-word.linked-letter{background:#e2f5e8}
