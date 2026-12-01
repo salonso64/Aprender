@@ -1,8 +1,7 @@
-
 /* JUEGO: LA Z Y LA C, CON LEO (Castellano · tema de fútbol)
    Reto 1: elige C o Z para completar la palabra (con dibujo)
    Reto 2: cables en tres columnas (dibujo → palabra → letra C o Z)
-   Reto 3: memorama (10 dibujos + 10 palabras con la letra C/Z resaltada)
+   Reto 3: memorama de palabras (10 palabras, cada una dos veces, con la letra C/Z resaltada)
    Reto 4: ¡GOL! Leo avanza con el balón acertando 10 palabras (5 segundos cada una)
    Misma filosofía de siempre: si fallas, se reinicia (menos el memorama). */
 (()=>{
@@ -66,7 +65,7 @@ D.addScreen('learn-futbol',`
     Acabados en <b>-ez</b>: <span class="ex">rapidez</span>
     Acabados en <b>-anza</b> y <b>-azo</b>: <span class="ex">esperanza, pelotazo</span></div>
    <div class="es-tip"><b>¿Qué te espera?</b><br>
-    Primero completarás palabras, luego unirás con cables dibujos, palabras y letras, jugarás un memorama y, al final, ¡Leo tendrá que marcar un <b>gol</b>! ⚽🥅</div>
+    Primero completarás palabras, luego unirás con cables dibujos, palabras y letras, jugarás un memorama de palabras y, al final, ¡Leo tendrá que marcar un <b>gol</b>! ⚽🥅</div>
   </div>
  </div>
  ${D.routePanel('¡Entrena con Leo! Supera los 4 retos del partido y, al final, ¡Leo marcará un golazo! ⚽🥅 ¿Preparado, crack?','⚽ ¡EMPEZAR EL ENTRENAMIENTO!')}`,'spanish-topics');
@@ -209,16 +208,17 @@ function reto2(){
 }
 
 /* ============================================================
-   RETO 3: MEMORAMA (10 dibujos + 10 palabras con la C/Z resaltada)
+   RETO 3: MEMORAMA DE PALABRAS (10 palabras, cada una dos veces = 20 cartas)
+   La letra C o Z de cada palabra sale resaltada (la C en rojo y la Z en azul).
    ============================================================ */
 function reto3(){
  const chosen=pick(WORDS,10);
- const cards=shuffle([...chosen.map(w=>({w,t:'pic'})),...chosen.map(w=>({w,t:'word'}))]);
+ const cards=shuffle([...chosen,...chosen]);                       // cada palabra aparece dos veces
  const ex=D.$('exercise');
  ex.innerHTML=`<div class="exercise-title">🃏 Memorama del fútbol</div>
-  <p class="instruction">Da la vuelta a las cartas y une cada <b>dibujo</b> con su <b>palabra</b>. Si son pareja, se quedan a la vista; si no, se vuelven a tapar. ¡Fíjate en la letra de color!</p>
+  <p class="instruction">Da la vuelta a las cartas y encuentra las <b>parejas de palabras iguales</b>. Si son pareja, se quedan a la vista; si no, se vuelven a tapar. ¡Fíjate en la letra de color!</p>
   <div class="mem-info" id="memInfo"></div>
-  <div class="mem-grid mem5">${cards.map((c,i)=>`<button class="mcard" data-w="${esc(c.w.w)}" data-t="${c.t}" aria-label="Carta ${i+1}"><div class="inner"><div class="face back">⚽</div><div class="face front">${c.t==='pic'?`<span class="em">${c.w.e}</span>`:`<span class="wd">${resaltada(c.w)}</span>`}</div></div></button>`).join('')}</div>`;
+  <div class="mem-grid mem5">${cards.map((w,i)=>`<button class="mcard" data-w="${esc(w.w)}" aria-label="Carta ${i+1}"><div class="inner"><div class="face back">⚽</div><div class="face front"><span class="wd${w.w.length>8?' long':''}">${resaltada(w)}</span></div></div></button>`).join('')}</div>`;
  const btns=[...ex.querySelectorAll('.mcard')];
  let first=null,lock=false,tries=0,found=0;
  const info=()=>{D.$('memInfo').textContent=`Parejas: ${found} de 10 · Intentos: ${tries}`;};
@@ -229,7 +229,7 @@ function reto3(){
   if(!first){first=b;return;}
   tries++;
   const a=first;first=null;
-  if(a.dataset.w===b.dataset.w&&a.dataset.t!==b.dataset.t){
+  if(a.dataset.w===b.dataset.w){
    a.classList.add('done');b.classList.add('done');found++;info();
    if(found===10)D.completeStage();
    else D.msg(`¡Pareja encontrada! 🎉 «${a.dataset.w}»`,'good');
@@ -329,7 +329,7 @@ D.registerGame({
  stages:[
   {title:'¡Calentamos! ¿C o Z?',desc:'Mira el dibujo y elige la letra que falta: C o Z. Si fallas, empiezas de nuevo con palabras nuevas.',run:reto1},
   {title:'¡Une con cables!',desc:'Une cada dibujo con su palabra y cada palabra con su letra (C o Z). Si te equivocas, empiezas de nuevo.',run:reto2},
-  {title:'¡Memorama del fútbol!',desc:'Une cada dibujo con su palabra. ¡Fíjate en la letra C o Z que está resaltada!',run:reto3},
+  {title:'¡Memorama del fútbol!',desc:'Encuentra las parejas de palabras iguales. ¡Fíjate en la letra C o Z que está resaltada!',run:reto3},
   {title:'¡A marcar un gol!',desc:'Acierta 10 palabras seguidas, con 5 segundos para cada una, y Leo marcará gol. Si fallas, empiezas de nuevo.',run:()=>reto4()}
  ]
 });
