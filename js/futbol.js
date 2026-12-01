@@ -1,3 +1,4 @@
+
 /* JUEGO: LA Z Y LA C, CON LEO (Castellano · tema de fútbol)
    Reto 1: elige C o Z para completar la palabra (con dibujo)
    Reto 2: cables en tres columnas (dibujo → palabra → letra C o Z)
@@ -40,7 +41,7 @@ const WORDS=[
  ['feliz','😄','fin'],['juez','⚖️','fin'],['azul','🔵','za'],['zumo','🧃','za'],['pizarra','📋','za'],['pelotazo','💥','azo'],
  ['lanzamiento','🤾','za'],['empezar','▶️','zar'],['abrazo','🤗','azo'],['esperanza','🙏','anza'],['rapidez','⚡','ez'],
  ['tristeza','😢','eza'],['pereza','😴','eza'],['destreza','🤹','eza'],['esfuerzo','😤','za'],['fortaleza','🏰','eza'],
- ['gozar','😍','zar'],['zapato','👞','za'],['zancadilla','🦵','za'],['pieza','🧩','za']
+ ['gozar','😍','zar'],['zapato','👞','za'],['balonazo','🚀','azo'],['pieza','🧩','za']
 ].map(([w,e,r])=>{const i=w.search(/[cz]/);return {w,e,r,i,L:w[i]};});
 
 /* ============================================================
@@ -90,18 +91,19 @@ function reto1(){
 
 /* ============================================================
    RETO 2: CABLES EN TRES COLUMNAS  (dibujo → palabra → letra C o Z)
-   Cada dibujo se une con su palabra (1 a 1) y cada palabra con la letra que lleva (varias a la misma letra).
-   Se puede tocar un elemento y luego su pareja, o arrastrar el cable. Si se une mal algo, se vuelve a empezar.
+   Las palabras salen SIN la C ni la Z (con un hueco): hay que unir el dibujo con su palabra y la palabra con la
+   letra que le falta. Se toca dibujo → palabra → letra seguidos (la palabra se queda marcada tras unirla con el
+   dibujo), o se arrastra el cable. Si se une mal algo, se explica y se empieza de nuevo.
    ============================================================ */
 const CABLE_COLORS=['#e5484d','#2f7de1','#e0a100','#2fb26b','#8e44ad'];
 function reto2(){
  const items=pick(WORDS,5).map((w,k)=>({...w,k,color:CABLE_COLORS[k]}));
  const mids=shuffle(items),ex=D.$('exercise');
  ex.innerHTML=`<div class="exercise-title">🔌 ¡Une con cables!</div>
-  <p class="instruction">Une cada <b>dibujo</b> con su <b>palabra</b>, y cada <b>palabra</b> con la <b>letra</b> (C o Z) que lleva. Toca un elemento y luego su pareja, o arrastra el cable. Si te equivocas, empiezas de nuevo.</p>
+  <p class="instruction">Toca el <b>dibujo</b>, luego su <b>palabra</b> y después la <b>letra</b> (C o Z) que le falta a la palabra. También puedes arrastrar el cable. Si te equivocas, empiezas de nuevo.</p>
   <div class="fc-wrap" id="fcWrap"><svg class="fc-lines" id="fcLines"></svg>
    <div class="fc-col" id="fcL">${items.map(it=>`<button class="fc-item fc-pic" data-k="${it.k}" aria-label="Dibujo ${it.k+1}">${it.e}</button>`).join('')}</div>
-   <div class="fc-col" id="fcM">${mids.map(it=>`<button class="fc-item fc-word" data-k="${it.k}">${esc(it.w)}</button>`).join('')}</div>
+   <div class="fc-col" id="fcM">${mids.map(it=>`<button class="fc-item fc-word" data-k="${it.k}">${conHueco(it)}</button>`).join('')}</div>
    <div class="fc-col fc-letters" id="fcR"><button class="fc-item fc-letter c" data-l="c">C</button><button class="fc-item fc-letter z" data-l="z">Z</button></div>
   </div>
   <div class="muted center" id="fcCount" style="margin-top:6px"></div>`;
@@ -129,6 +131,7 @@ function reto2(){
  }
  const upd=()=>{D.$('fcCount').textContent=`${links.length} de ${total} cables unidos`;};
  const clearSel=()=>{ex.querySelectorAll('.fc-item.selected').forEach(x=>x.classList.remove('selected'));sel=null;};
+ const marcar=el=>{clearSel();sel=el;el.classList.add('selected');};
  upd();
 
  function fallo(texto){
@@ -142,25 +145,42 @@ function reto2(){
   if(links.some(l=>l.a===a&&l.b===b)){clearSel();return;}
   if(col(a)===0){                          // dibujo ↔ palabra
    if(a.dataset.k!==b.dataset.k){const it=items[+a.dataset.k],otra=items[+b.dataset.k];fallo(`Ese dibujo es ${it.e} <b>${esc(it.w)}</b>, no «${esc(otra.w)}».`);return;}
-   links.push({a,b,color:items[+a.dataset.k].color});
+   const color=items[+a.dataset.k].color;
+   links.push({a,b,color});
    a.classList.add('linked');b.classList.add('linked-pic');
-   a.style.setProperty('--lc',items[+a.dataset.k].color);b.style.setProperty('--lc',items[+a.dataset.k].color);
-  }else{                                   // palabra ↔ letra
-   const it=items[+a.dataset.k];
-   if(it.L!==b.dataset.l){fallo(`«<b>${esc(it.w)}</b>» se escribe con <b>${it.L.toUpperCase()}</b>. ${RULES[it.r]}`);return;}
-   links.push({a,b,color:it.color});
-   a.classList.add('linked-letter');
+   a.style.setProperty('--lc',color);b.style.setProperty('--lc',color);
+   upd();draw();
+   marcar(b);                              // la palabra queda marcada: ahora basta tocar su letra
+   D.msg('¡Dibujo y palabra unidos! ✅ Ahora toca la letra que le falta a la palabra (C o Z).','good');
+   return;
   }
+  // palabra ↔ letra
+  const it=items[+a.dataset.k];
+  if(it.L!==b.dataset.l){fallo(`«<b>${esc(it.w)}</b>» se escribe con <b>${it.L.toUpperCase()}</b>. ${RULES[it.r]}`);return;}
+  links.push({a,b,color:it.color});
+  a.classList.add('linked-letter');
   clearSel();upd();draw();
   if(links.length===total){locked=true;D.completeStage();}
   else D.msg(['¡Cable conectado!','¡Muy bien!','¡Pareja perfecta!'][rnd(3)],'good');
  }
- function tocar(el){                        // toque simple: primero uno y luego su pareja
-  if(!sel){sel=el;el.classList.add('selected');return;}
+ function tocar(el){                        // toque simple: dibujo → palabra → letra
+  if(el.classList.contains('linked-letter'))return;           // esa palabra ya está terminada
+  if(!sel){marcar(el);return;}
   if(sel===el){clearSel();return;}
-  if(col(sel)===col(el)){clearSel();sel=el;el.classList.add('selected');return;}
+  if(col(sel)===col(el)){marcar(el);return;}
+  // palabra ya unida a su dibujo + toque en otro dibujo: es empezar otra cadena, no un fallo
+  if(col(sel)===1&&col(el)===0&&sel.classList.contains('linked-pic')){marcar(el);return;}
+  if(col(sel)===0&&col(el)===1&&sel.classList.contains('linked')){marcar(el);return;}
   const s=sel;unir(s,el);
  }
+ // Elemento bajo el dedo (con un pequeño margen, para que no importe no acertar justo)
+ const itemEn=e=>{
+  const under=(document.elementFromPoint&&document.elementFromPoint(e.clientX,e.clientY))||e.target;
+  let t=under&&under.closest?under.closest('.fc-item'):null;
+  if(t)return t;
+  const M=14;
+  return [...ex.querySelectorAll('.fc-item')].find(it=>{const r=it.getBoundingClientRect();return e.clientX>=r.left-M&&e.clientX<=r.right+M&&e.clientY>=r.top-M&&e.clientY<=r.bottom+M;})||null;
+ };
  wrap.addEventListener('pointerdown',e=>{
   const el=e.target.closest&&e.target.closest('.fc-item');
   if(!el||locked)return;
@@ -168,7 +188,7 @@ function reto2(){
  });
  wrap.addEventListener('pointermove',e=>{
   if(!drag||locked)return;
-  if(!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<8)return;
+  if(!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<14)return;   // un toque con el dedo siempre se mueve un poco
   drag.moved=true;
   const w=wrap.getBoundingClientRect(),r=drag.el.getBoundingClientRect(),c=col(drag.el);
   temp={x1:(c===2?r.left:r.right)-w.left,y1:r.top+r.height/2-w.top,x2:e.clientX-w.left,y2:e.clientY-w.top};
@@ -178,10 +198,9 @@ function reto2(){
   if(!drag)return;
   const d=drag;drag=null;temp=null;draw();
   if(locked)return;
-  if(!d.moved){tocar(d.el);return;}
-  const under=(document.elementFromPoint&&document.elementFromPoint(e.clientX,e.clientY))||e.target;
-  const t=under&&under.closest?under.closest('.fc-item'):null;
-  if(t&&t!==d.el){clearSel();unir(d.el,t);}
+  const t=d.moved?itemEn(e):d.el;
+  if(!t||t===d.el){tocar(d.el);return;}        // soltar sobre el mismo elemento = un toque
+  clearSel();unir(d.el,t);
  };
  wrap.addEventListener('pointerup',soltar);
  wrap.addEventListener('pointercancel',()=>{drag=null;temp=null;draw();});
