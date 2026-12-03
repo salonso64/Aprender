@@ -11,7 +11,7 @@ const rnd=n=>Math.floor(Math.random()*n);
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 
 /* ============================================================
-   BANCO DE 50 PALABRAS DEL MUNDO DEL FÚTBOL
+   BANCO DE PALABRAS DEL MUNDO DEL FÚTBOL (92 validadas con su dibujo; se irá ampliando)
    [palabra, dibujo, regla]. La letra en juego es la primera C o Z de la palabra.
    Se ha comprobado que solo una de las dos letras forma una palabra correcta.
    ============================================================ */
@@ -19,6 +19,7 @@ const RULES={
  k:'Delante de a, o, u el sonido «k» se escribe con c: campo, copa, cuarto.',
  ce:'Delante de e y de i el sonido «z» se escribe con c: césped, centro, ciudad.',
  ct:'Delante de t se escribe c: victoria.',
+ cr:'Delante de r y de l se escribe c: cronómetro, cruasán, clase.',
  cion:'Las palabras acabadas en -ción se escriben con c: afición, alineación.',
  za:'Delante de a, o, u el sonido «z» suele escribirse con z: zapatilla, zumo, fuerza.',
  fin:'Si la palabra acaba con el sonido «z», se escribe con z: luz, voz, juez.',
@@ -30,17 +31,30 @@ const RULES={
 };
 const WORDS=[
  // con C
- ['campo','🏟️','k'],['césped','🌱','ce'],['camiseta','👕','k'],['cambio','🔄','k'],['córner','🚩','k'],['carrera','🏁','k'],
- ['cero','0️⃣','ce'],['once','1️⃣1️⃣','ce'],['celebrar','🎉','ce'],['marcador','📊','k'],['afición','📣','cion'],
- ['alineación','📝','cion'],['decisión','📺','ce'],['equipación','🎽','cion'],['cuarto','4️⃣','k'],['ciudad','🏙️','ce'],
+ ['camiseta','👕','k'],['cambio','🔄','k'],['córner','🚩','k'],['carrera','🏁','k'],
+ ['cero','0️⃣','ce'],['once','1️⃣1️⃣','ce'],['celebrar','🎉','ce'],['equipación','🎽','cion'],['cuarto','4️⃣','k'],['ciudad','🏙️','ce'],
  ['centro','🎯','ce'],['cabina','🎙️','k'],['cámara','📹','k'],['cantar','🎤','k'],['cinta','🎗️','ce'],['doce','1️⃣2️⃣','ce'],
- ['victoria','🥇','ct'],['cuenta','🧮','k'],
+ ['victoria','🥇','ct'],
+ ['corredor','🏃','k'],['ambulancia','🚑','ce'],['refresco','🥤','k'],['cronómetro','⏱️','cr'],
+ ['escudo','🛡️','k'],['baloncesto','🏀','ce'],['natación','🏊','cion'],['escalada','🧗','k'],
+ ['confeti','🎊','k'],['campana','🔔','k'],['helicóptero','🚁','k'],['cohete','🚀','k'],
+ ['periódico','📰','k'],['celular','📱','ce'],['auriculares','🎧','k'],['castillo','🏰','k'],
+ ['trece','1️⃣3️⃣','ce'],['quince','1️⃣5️⃣','ce'],['cien','💯','ce'],['ciervo','🦌','ce'],
+ ['cisne','🦢','ce'],['cebra','🦓','ce'],['cangrejo','🦀','k'],['conejo','🐰','k'],
+ ['cerdo','🐷','ce'],['caballo','🐴','k'],['casa','🏠','k'],['cama','🛏️','k'],
+ ['candado','🔒','k'],['corona','👑','k'],['carrito','🛒','k'],['caramelo','🍬','k'],
+ ['cerebro','🧠','ce'],['cielo','☁️','ce'],['melocotón','🍑','k'],['cruasán','🥐','cr'],
+ ['cubiertos','🍴','k'],['campeón','🏆','k'],['contrato','📝','k'],['corbata','👔','k'],
+ ['cebolla','🧅','ce'],
  // con Z
- ['zapatilla','👟','za'],['zaguero','🛡️','za'],['fuerza','💪','za'],['luz','💡','fin'],['voz','📢','fin'],['paz','🕊️','fin'],
- ['feliz','😄','fin'],['juez','⚖️','fin'],['azul','🔵','za'],['zumo','🧃','za'],['pizarra','📋','za'],['pelotazo','💥','azo'],
- ['lanzamiento','🤾','za'],['empezar','▶️','zar'],['abrazo','🤗','azo'],['esperanza','🙏','anza'],['rapidez','⚡','ez'],
- ['tristeza','😢','eza'],['pereza','😴','eza'],['destreza','🤹','eza'],['esfuerzo','😤','za'],['fortaleza','🏰','eza'],
- ['gozar','😍','zar'],['zapato','👞','za'],['balonazo','🚀','azo'],['pieza','🧩','za']
+ ['zapatilla','👟','za'],['fuerza','💪','za'],['luz','💡','fin'],['voz','📢','fin'],['paz','🕊️','fin'],
+ ['feliz','😄','fin'],['azul','🔵','za'],['zumo','🧃','za'],['pizarra','📋','za'],['pelotazo','💥','azo'],
+ ['abrazo','🤗','azo'],['esperanza','🙏','anza'],['tristeza','😢','eza'],['pereza','😴','eza'],['destreza','🤹','eza'],['zapato','👞','za'],['pieza','🧩','za'],
+ ['lápiz','✏️','fin'],['nariz','👃','fin'],['balanza','⚖️','za'],['pez','🐟','fin'],
+ ['maíz','🌽','fin'],['manzana','🍎','za'],['zanahoria','🥕','za'],['diez','🔟','fin'],
+ ['almuerzo','🍽️','za'],['bostezo','🥱','za'],['limpieza','🧹','eza'],['riqueza','💰','eza'],
+ ['veloz','⚡','fin'],['tiza','🖍️','za'],['lazo','🎀','za'],['raíz','🌱','fin'],
+ ['nuez','🌰','fin']
 ].map(([w,e,r])=>{const i=w.search(/[cz]/);return {w,e,r,i,L:w[i]};});
 
 /* ============================================================
